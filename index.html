@@ -1,0 +1,2700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>El-Gamal Cryptography (128-bit)</title>
+  
+  <style>
+    body {
+      background: #ECEFF1;
+      color: #263238;
+      font-family: "Inter", Arial, sans-serif;
+      text-align: center;
+      margin: 0;
+      padding: 40px 0;
+    }
+
+    /* Lighter green button for Copy Ciphertext / Copy Key */
+    .secondary-green-btn {
+      min-width: 160px;
+      padding: 11px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      background: #8eadaa; /* lighter teal */
+      color: #fff;
+      transition: 0.15s ease;
+    }
+    .secondary-green-btn:hover {
+      transform: scale(1.06);
+      box-shadow: 0 4px 12px rgba(38, 166, 154, 0.35);
+      background: #009688; /* darken on hover */
+    }
+    .secondary-green-btn:disabled {
+      background: #CFD8DC;
+      color: #009688;
+      cursor: default;
+    }
+
+    /* TOP BAR: left (home/undo/redo), right (status/sign out) */
+    #topBar {
+      width: 80%;
+      max-width: 900px;
+      margin: 0 auto 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      color: #455A64;
+    }
+
+    #topLeftButtons {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    #topRightStatus {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .top-icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: none;
+      background: #009688;
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 16px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+      transition: 0.15s ease;
+    }
+    .top-icon-btn:hover {
+      transform: scale(1.05);
+      background: #00796B;
+    }
+
+    h1 {
+      margin-top: 0;
+      margin-bottom: 10px;
+      font-size: 32px;
+      letter-spacing: 1px;
+      font-weight: 600;
+      color: #009688;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .title-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .info {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1px solid #78909C;
+      font-size: 12px;
+      color: #78909C;
+      cursor: default;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .tooltip {
+      visibility: hidden;
+      opacity: 0;
+      transition: opacity 0.2s;
+      position: absolute;
+      top: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #FFFFFF;
+      color: #37474F;
+      padding: 10px 12px;
+      border-radius: 6px;
+      width: 260px;
+      font-size: 12px;
+      text-align: left;
+      z-index: 10;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+      border: 1px solid #CFD8DC;
+    }
+    .info:hover .tooltip { visibility: visible; opacity: 1; }
+
+    #aboutBar {
+      width: 80%;
+      max-width: 900px;
+      margin: 0 auto 16px;
+      text-align: center;
+    }
+
+    .about-link {
+      all: unset;
+      cursor: pointer;
+      color: #009688;
+      font-size: 14px;
+      text-decoration: underline;
+    }
+    .about-link:hover { color: #00695C; }
+
+    .box {
+      margin: 0 auto;
+      width: 80%;
+      max-width: 900px;
+      background: #FFFFFF;
+      padding: 34px 36px;
+      border-radius: 18px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+      animation: fadeIn 0.6s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    textarea {
+      width: 96%;
+      min-height: 100px;
+      max-height: 250px;
+      resize: none;
+      padding: 12px 14px;
+      font-size: 15px;
+      border-radius: 12px;
+      border: 1px solid #CFD8DC;
+      background: #FAFAFA;
+      color: #263238;
+      transition: border 0.2s ease, transform 0.15s ease, box-shadow 0.15s ease;
+      margin-left: auto;
+      margin-right: auto;
+      display: block;
+    }
+    textarea:focus {
+      outline: none;
+      border-color: #009688;
+      transform: scale(1.01);
+      box-shadow: 0 0 0 3px rgba(0, 150, 136, 0.20);
+    }
+
+    .upload-wrapper {
+      margin-top: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .upload-label {
+      font-size: 14px;
+      color: #546E7A;
+    }
+
+    .upload-btn {
+      background: #F5F5F5;
+      color: #37474F;
+      padding: 8px 18px;
+      border-radius: 9px;
+      border: 1px solid #CFD8DC;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      transition: 0.18s ease;
+    }
+
+    .upload-btn:hover {
+      background: #E0F2F1;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px rgba(0, 150, 136, 0.18);
+    }
+
+    .upload-btn input[type="file"] { display: none; }
+
+    .file-name { font-size: 13px; color: #78909C; }
+
+    .steps-toggle {
+      margin-top: 14px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: #455A64;
+    }
+
+    .steps-toggle input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      accent-color: #009688;
+      cursor: pointer;
+    }
+
+    .steps-toggle label {
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .steps-info-btn {
+      min-width: 0;
+      padding: 0;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1px solid #78909C;
+      background: #FFFFFF;
+      color: #78909C;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      margin-left: 6px;
+    }
+
+    .btn-row {
+      margin-top: 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      position: relative;
+    }
+
+    .btn-line {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    button { font-family: inherit; }
+
+    .primary-btn {
+      min-width: 160px;
+      padding: 11px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      background: #8eadaa;
+      color: #fff;
+      transition: 0.15s ease;
+    }
+    .primary-btn:not(:disabled):hover {
+      transform: scale(1.06);
+      box-shadow: 0 4px 12px rgba(0, 150, 136, 0.35);
+      background: #00796B;
+    }
+    .primary-btn:disabled {
+      background: #CFD8DC;
+      color: #78909C;
+      cursor: default;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      min-width: 40px;
+      min-height: 40px;
+      border-radius: 10px;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #009688;
+      color: white;
+      cursor: pointer;
+      transition: 0.15s ease;
+      position: relative;
+      border: none;
+    }
+    .icon-btn svg {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+    .icon-btn:hover {
+      transform: scale(1.06);
+      box-shadow: 0 4px 12px rgba(0, 150, 136, 0.35);
+      background: #00796B;
+    }
+
+    .icon-tip {
+      visibility: hidden;
+      opacity: 0;
+      position: absolute;
+      top: -42px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #FFFFFF;
+      color: #37474F;
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 6px;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      transition: opacity 0.2s ease;
+      z-index: 999;
+      border: 1px solid #CFD8DC;
+    }
+    .icon-btn:hover .icon-tip {
+      visibility: visible;
+      opacity: 1;
+    }
+
+    #fullscreenBtn {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      min-width: 0;
+      padding: 0;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: #009688;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+      transition: 0.15s ease;
+      z-index: 1500;
+    }
+    #fullscreenBtn:hover {
+      background: #00796B;
+      transform: scale(1.08);
+    }
+
+    pre {
+      text-align: left;
+      background: #FAFAFA;
+      padding: 20px 22px;
+      border-radius: 14px;
+      margin-top: 26px;
+      font-family: Consolas, monospace;
+      font-size: 15px;
+      max-height: 350px;
+      min-height: 15px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      line-height: 1.4;
+      box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.03);
+      border: 1px solid #CFD8DC;
+      animation: fadeIn 0.4s ease-out;
+    }
+
+    .title {
+      color: #00695C;
+      font-weight: 600;
+      font-size: 16px;
+    }
+    .title::after {
+      content: "";
+      display: block;
+      height: 1px;
+      background: rgba(0, 0, 0, 0.08);
+      margin: 8px 0 14px;
+    }
+
+    .history-wrapper {
+      position: relative;
+      display: inline-block;
+    }
+    .history-menu {
+      position: absolute;
+      top: 48px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-6px);
+      background: #FFFFFF;
+      border-radius: 10px;
+      min-width: 190px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      overflow: hidden;
+      z-index: 300;
+      border: 1px solid #CFD8DC;
+    }
+    .history-menu.open {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+      pointer-events: auto;
+    }
+    .history-entry {
+      display: flex;
+      align-items: center;
+      padding: 10px 14px;
+      font-size: 14px;
+      color: #37474F;
+      cursor: pointer;
+      line-height: 1.4;
+    }
+    .history-entry:hover { background: #E0F2F1; }
+    .history-entry.empty {
+      color: #B0BEC5;
+      cursor: default;
+    }
+    .history-clear {
+      border-top: 1px solid #ECEFF1;
+      font-weight: 600;
+      color: #C62828;
+      justify-content: center;
+    }
+
+    #floatShare {
+      width: 34px;
+      height: 34px;
+      min-width: 34px;
+      min-height: 34px;
+      border-radius: 8px;
+      padding: 0;
+      font-size: 18px;
+    }
+    .float-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      cursor: pointer;
+      color: #37474F;
+      font-size: 15px;
+    }
+    .float-item:hover { background: #E0F2F1; }
+
+    /* overlays */
+/* overlays: dark background + centered content */
+#loginOverlay,
+#signInOverlay,
+#signUpOverlay,
+#welcomeOverlay,
+#infoModal,
+#aboutModal,
+#quickTutorialOverlay,
+#keyParamModal,
+#logoutOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 2100;
+}
+
+/* white card used for ALL popups (including Sign In / Sign Up / Welcome) */
+.welcome-box,
+.welcome-card {
+  background: #FFFFFF;
+  padding: 28px 32px;
+  border-radius: 24px;
+  width: 90%;
+  max-width: 520px;
+  box-shadow: 0 12px 35px rgba(0,0,0,0.28);
+  text-align: center;
+}
+
+/* welcome screen title + subtitle */
+.welcome-title {
+  margin: 0 0 8px;
+  color: #009688;
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.welcome-sub {
+  font-size: 15px;
+  color: #455A64;
+  margin-bottom: 18px;
+}
+
+/* buttons inside the welcome box */
+.welcome-btn {
+  width: 100%;
+  margin-top: 10px;
+  border-radius: 12px;
+}
+
+
+    #welcomeOverlay { background: rgba(0,0,0,0.7); }
+
+ /* Make labels & inputs in the login/sign-up cards look clean */
+.welcome-card label {
+  
+  font-size: 14px;
+  color: #37474F;
+  display: block;
+  margin: 8px 0 4px;
+}
+
+
+.welcome-card input[type="text"],
+.welcome-card input[type="email"],
+.welcome-card input[type="password"] {
+  width: 100%;
+  max-width: 260px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid #CFD8DC;
+  font-size: 14px;
+  display: block;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+
+    .tutorial-steps {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 10px;
+      margin-bottom: 14px;
+    }
+    .t-step {
+      background: #FAFAFA;
+      border-radius: 12px;
+      padding: 10px 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+      border: 1px solid #CFD8DC;
+      font-size: 13px;
+      color: #37474F;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+    .t-step:hover {
+      box-shadow: 0 6px 14px rgba(0,150,136,0.2);
+      border-color: #009688;
+    }
+    .t-step.active {
+      box-shadow: 0 0 0 2px #009688, 0 6px 16px rgba(0,150,136,0.35);
+      border-color: #009688;
+      background: #E0F2F1;
+    }
+    .t-step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #009688;
+      color: #FFFFFF;
+      font-size: 12px;
+      margin-right: 6px;
+      font-weight: 600;
+    }
+
+    #infoModalInner,
+    #aboutModalInner {
+      background: #FFFFFF;
+      padding: 22px 24px;
+      border-radius: 14px;
+      max-width: 460px;
+      width: 90%;
+      text-align: left;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+      font-size: 14px;
+      color: #37474F;
+    }
+    #infoModalInner h3,
+    #aboutModalInner h3 {
+      margin-top: 0;
+      margin-bottom: 12px;
+      color: #009688;
+    }
+
+    #keyParamModal .kp-card {
+      background: #FFFFFF;
+      padding: 20px 22px;
+      border-radius: 14px;
+      max-width: 480px;
+      width: 90%;
+      text-align: left;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+      font-size: 14px;
+      color: #37474F;
+    }
+
+    .kp-tabs {
+      display: flex;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid #CFD8DC;
+      margin-bottom: 12px;
+    }
+    .kp-tab {
+      flex: 1;
+      padding: 8px 10px;
+      font-size: 14px;
+      border: none;
+      background: #ECEFF1;
+      cursor: pointer;
+    }
+    .kp-tab-active {
+      background: #009688;
+      color: #FFFFFF;
+    }
+    .kp-content { padding-top: 4px; }
+
+    .kp-form {
+      margin-top: 10px;
+      border-top: 1px solid #CFD8DC;
+      padding-top: 10px;
+    }
+
+    .lamp-btn {
+      all: unset;
+      cursor: pointer;
+      font-size: 20px;
+      line-height: 1;
+      transition: 0.15s ease;
+    }
+    .lamp-btn:hover { transform: translateY(-1px); }
+    .lamp-btn.lamp-active {
+      text-shadow: 0 0 6px #FFEB3B, 0 0 12px #FFEB3B;
+    }
+
+    #logoutBtn {
+      min-width: 120px;
+      padding: 6px 12px;
+      font-size: 13px;
+      border-radius: 8px;
+      border: none;
+      background: #CFD8DC;
+      color: #37474F;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+    #logoutBtn:hover {
+      background: #B0BEC5;
+      transform: scale(1.03);
+      box-shadow: 0 3px 10px rgba(0,0,0,0.18);
+    }
+
+    #copyPopup,
+    #emailPopup {
+      position:fixed;
+      left:50%;
+      transform:translateX(-50%);
+      color:white;
+      padding:10px 18px;
+      border-radius:8px;
+      font-size:14px;
+      box-shadow:0 4px 12px rgba(0,0,0,0.3);
+      opacity:0;
+      transition:opacity 0.3s;
+      pointer-events:none;
+      z-index:9999;
+    }
+    #copyPopup { top:120px; background:#009688; }
+    #emailPopup { top:160px; background:#37474F; }
+
+    /* ---------- NEW STYLES FOR KEYS/PARAMS ---------- */
+
+    .secondary-btn {
+      min-width: 180px;
+      padding: 11px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      background: #ECEFF1;
+      color: #37474F;
+      transition: 0.2s ease;
+    }
+    .secondary-btn:hover {
+      background: #CFD8DC;
+      transform: scale(1.03);
+    }
+
+    .dark-btn {
+      min-width: 180px;
+      padding: 11px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      background: #B0BEC5;
+      color: #263238;
+      transition: 0.2s ease;
+    }
+    .dark-btn:hover {
+      background: #90A4AE;
+      transform: scale(1.03);
+    }
+
+    .param-group {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #F5F5F5;
+      border: 1px solid #CFD8DC;
+    }
+    .param-title {
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #37474F;
+    }
+
+    .radio-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: #455A64;
+      margin: 2px 0;
+    }
+    .radio-row input[type="radio"] {
+      cursor: pointer;
+    }
+
+    .param-input {
+      width: 100%;
+      margin-top: 6px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid #CFD8DC;
+      font-size: 13px;
+      box-sizing: border-box;
+    }
+
+    .kp-form input {
+      width: 100%;
+      padding: 8px 10px;
+      margin-top: 4px;
+      border-radius: 8px;
+      border: 1px solid #B0BEC5;
+      box-sizing: border-box;
+    }
+
+    /* ---------- NEW: RESULT STRIP (CIPHERTEXT / PLAINTEXT ONLY) ---------- */
+    #resultStrip {
+      margin-top: 20px;
+      text-align: left;
+    }
+    #resultHeader {
+      font-size: 13px;
+      color: #607D8B;
+      margin-bottom: 4px;
+      margin-left: 2px;
+    }
+    #resultLabel {
+      font-weight: 500;
+    }
+    #resultBox {
+      background: #FFFFFF;
+      border-radius: 12px;
+      padding: 10px 12px;
+      border: 1px solid #CFD8DC;
+      font-family: Consolas, monospace;
+      font-size: 14px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      min-height: 38px;
+    }
+  </style>
+</head>
+
+<body>
+
+<div id="topBar">
+  <div id="topLeftButtons">
+    <!-- Home -->
+    <button id="homeBtn" class="top-icon-btn" title="Home">
+      🏠
+    </button>
+    <!-- Undo -->
+    <button id="undoBtn" class="top-icon-btn" title="Undo">
+      ⤺
+    </button>
+    <!-- Redo -->
+    <button id="redoBtn" class="top-icon-btn" title="Redo">
+      ⤻
+    </button>
+  </div>
+
+  <div id="topRightStatus">
+    <span id="loginStatus"></span>
+    <button id="logoutBtn" type="button" style="display:none;">Sign out</button>
+  </div>
+</div>
+
+<!-- SIGN-IN OVERLAY -->
+<!-- SIGN-IN OVERLAY -->
+<!-- SIGN-IN OVERLAY (MAIN SCREEN) -->
+<!-- WELCOME OVERLAY -->
+<div id="loginOverlay" style="display: flex;">
+  <div class="welcome-box">
+
+      <h2 class="welcome-title">Welcome</h2>
+      <p class="welcome-sub">Choose an option to continue.</p>
+
+      <button class="primary-btn welcome-btn" onclick="openSignIn()">Sign In</button>
+      <button class="dark-btn welcome-btn" onclick="openSignUp()">Sign Up</button>
+
+  </div>
+</div>
+
+<!-- SIGN-IN FORM -->
+<div id="signInOverlay" style="display:none;">
+  <div class="welcome-card">
+    <h2 style="color:#009688; margin-top:0;">Sign In</h2>
+
+    <label>Email:</label>
+    <input id="signinEmail" type="email" placeholder="name@example.com">
+
+    <label>Password:</label>
+    <input id="signinPassword" type="password" placeholder="Your password">
+
+    <button class="primary-btn" onclick="doSignIn()" style="width:100%; margin-top:10px;">
+      Sign In
+    </button>
+
+    <button class="secondary-btn" onclick="backToMainLogin()" style="width:100%; margin-top:6px;">
+      Back
+    </button>
+  </div>
+</div>
+
+<!-- SIGN-UP FORM -->
+<div id="signUpOverlay" style="display:none;">
+  <div class="welcome-card">
+    <h2 style="color:#009688; margin-top:0;">Sign Up</h2>
+
+    <label>Display Name:</label>
+    <input id="signupName" type="text" placeholder="...">
+
+    <label>Email:</label>
+    <input id="signupEmail" type="email" placeholder="name@example.com">
+
+    <label>Password:</label>
+    <input id="signupPassword" type="password">
+
+    <button class="primary-btn" onclick="doSignUp()" style="width:100%; margin-top:10px;">
+      Create Account
+    </button>
+
+    <button class="secondary-btn" onclick="backToMainLogin()" style="width:100%; margin-top:6px;">
+      Back
+    </button>
+  </div>
+</div>
+
+
+
+<!-- WELCOME OVERLAY -->
+<div id="welcomeOverlay">
+  <div class="welcome-card">
+    <div id="welcomeIntro">
+      <h2 style="margin-top:0; margin-bottom:10px; color:#009688;">
+        Welcome, <span id="welcomeNameSpan"></span>!
+      </h2>
+      <p style="font-size:14px; line-height:1.6; color:#37474F; margin-bottom:10px;">
+        This is an El-Gamal Cryptography demo that turns your text into ciphertext
+        and recovers it using a prime field.
+      </p>
+      <p style="font-size:13px; color:#607D8B; margin-bottom:14px;">
+        You can jump straight in, or follow a quick tutorial that shows the basic steps.
+      </p>
+      <div style="display:flex; gap:10px; margin-top:8px;">
+        <button class="primary-btn" onclick="showTutorial()" style="flex:1; padding:10px 0;">
+          Show Tutorial
+        </button>
+        <button class="primary-btn" onclick="closeWelcome()" style="flex:1; padding:10px 0; background:#37474F;">
+          Skip & Start
+        </button>
+      </div>
+    </div>
+
+    <div id="welcomeTutorial" style="display:none;">
+      <h2 style="margin-top:0; margin-bottom:8px; color:#009688;">
+        Quick Tutorial
+      </h2>
+      <p style="font-size:14px; line-height:1.6; color:#37474F;">
+        Click each step card to mark it as “read”. When all five steps are selected,
+        the <b>Start</b> button will become active.
+      </p>
+      <div class="tutorial-steps">
+        <div class="t-step" data-step="1">
+          <div><span class="t-step-num">1</span><b>Write Plaintext</b></div>
+          <div style="margin-top:4px;">Type your message or upload a .txt file.</div>
+        </div>
+        <div class="t-step" data-step="2">
+          <div><span class="t-step-num">2</span><b>Generate Keys</b></div>
+          <div style="margin-top:4px;">Click "Generate Keys" to create public &amp; private keys.</div>
+        </div>
+        <div class="t-step" data-step="3">
+          <div><span class="t-step-num">3</span><b>Encrypt</b></div>
+          <div style="margin-top:4px;">Press "Encrypt" to see ciphertext and block details.</div>
+        </div>
+        <div class="t-step" data-step="4">
+          <div><span class="t-step-num">4</span><b>Decrypt</b></div>
+          <div style="margin-top:4px;">Press "Decrypt" to recover the original message.</div>
+        </div>
+        <div class="t-step" data-step="5">
+          <div><span class="t-step-num">5</span><b>Share / Save</b></div>
+          <div style="margin-top:4px;">Use the share button to copy, email, or download the output.</div>
+        </div>
+      </div>
+      <p style="font-size:13px; color:#607D8B; margin-bottom:12px;">
+        Tip: enable <b>"Show math steps"</b> to see internal values like M, r, and K.
+      </p>
+      <div style="display:flex; gap:10px; margin-top:8px;">
+        <button class="primary-btn" onclick="showIntro()" style="flex:1; padding:10px 0; background:#CFD8DC; color:#37474F;">
+          Back
+        </button>
+        <button id="tutorialStartBtn" class="primary-btn" onclick="closeWelcome()" disabled style="flex:1; padding:10px 0;">
+          Start
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SIGN-OUT OVERLAY -->
+<div id="logoutOverlay">
+  <div class="welcome-card">
+    <h2 style="margin-top:0; margin-bottom:10px; color:#009688;">
+      Signed out successfully
+    </h2>
+    <p style="font-size:14px; line-height:1.6; color:#37474F; margin-bottom:16px;">
+      Hope you enjoyed experimenting with El-Gamal encryption ✨🔐
+    </p>
+    <div style="display:flex; gap:10px; margin-top:8px;">
+      <button class="primary-btn" type="button" onclick="goHomeFromLogout()" style="flex:1;">
+        Home
+      </button>
+      <button class="primary-btn" type="button" onclick="backFromLogout()" style="flex:1; background:#CFD8DC; color:#37474F;">
+        Back
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- QUICK TUTORIAL (LAMP) -->
+<div id="quickTutorialOverlay">
+  <div class="welcome-card">
+    <h2 style="margin-top:0; margin-bottom:8px; color:#009688;">
+      Quick Tutorial
+    </h2>
+    <p style="font-size:14px; line-height:1.6; color:#37474F;">
+      These are the main steps of this El-Gamal demo:
+    </p>
+    <div class="tutorial-steps">
+      <div class="t-step">
+        <div><span class="t-step-num">1</span><b>Write Plaintext</b></div>
+        <div style="margin-top:4px;">Type your message or upload a .txt file.</div>
+      </div>
+      <div class="t-step">
+        <div><span class="t-step-num">2</span><b>Generate Keys</b></div>
+        <div style="margin-top:4px;">Use the key button to choose random or manual keys.</div>
+      </div>
+      <div class="t-step">
+        <div><span class="t-step-num">3</span><b>Encrypt</b></div>
+        <div style="margin-top:4px;">Press "Encrypt" to see ciphertext and block details.</div>
+      </div>
+      <div class="t-step">
+        <div><span class="t-step-num">4</span><b>Decrypt</b></div>
+        <div style="margin-top:4px;">Press "Decrypt" to recover the original message.</div>
+      </div>
+      <div class="t-step">
+        <div><span class="t-step-num">5</span><b>Share / Save</b></div>
+        <div style="margin-top:4px;">Use the share menu to copy, email, or download.</div>
+      </div>
+    </div>
+    <button class="primary-btn" onclick="closeQuickTutorialOverlay()" style="width:100%; margin-top:12px;">
+      Close
+    </button>
+  </div>
+</div>
+
+<!-- INFO MODAL -->
+<div id="infoModal">
+  <div id="infoModalInner">
+    <h3>What are M, r, K, C1, C2?</h3>
+    <p>When you tick <b>"Show math steps"</b>, the demo shows internal values from
+      the El-Gamal encryption process:</p>
+    <ul>
+      <li><b>M (message block)</b>: numeric form of part of your message.</li>
+      <li><b>r (random value)</b>: fresh random number chosen for each block.</li>
+      <li><b>K (shared secret)</b>: computed as <code>K = C1^xA mod q</code>.</li>
+      <li><b>C1</b>: <code>a^r mod q</code>, sent so receiver can reconstruct K.</li>
+      <li><b>C2</b>: <code>yA^r · M mod q</code>, the protected message block.</li>
+    </ul>
+    <button class="primary-btn" onclick="closeInfoModal()">Got it</button>
+  </div>
+</div>
+
+<!-- ABOUT US MODAL -->
+<div id="aboutModal">
+  <div id="aboutModalInner">
+    <h3>About Us</h3>
+    <p><b>Third Year Computer Engineering Students</b></p>
+    <p>Our project: <b>El-Gamal Cryptography – ECE 455</b></p>
+    <p><b>Team Members:</b></p>
+    <p>
+      Sara Salameh<br>
+      Sacha Hannoun<br>
+      Leah Saliba<br>
+      Anthony Feghali
+    </p>
+    <button class="primary-btn" onclick="closeAboutModal()">Close</button>
+  </div>
+</div>
+
+<!-- KEY / PARAM MODAL -->
+<div id="keyParamModal">
+  <div class="kp-card">
+    <div class="kp-tabs">
+      <button id="kpTabKeys" class="kp-tab kp-tab-active" type="button" onclick="showKeyTab('keys')">
+        Keys
+      </button>
+      <button id="kpTabParams" class="kp-tab" type="button" onclick="showKeyTab('params')">
+        Parameters (q, a)
+      </button>
+    </div>
+
+    <!-- KEYS TAB -->
+    <div id="kpContentKeys" class="kp-content">
+      <p>
+        Choose how to set your private key <b>xA</b>.
+        The public key <b>yA</b> is derived automatically as
+        <code>yA = a^xA mod q</code>.
+      </p>
+
+      <button class="secondary-btn" type="button"
+              onclick="showManualKeyForm()" style="margin-bottom:8px;">
+        Enter Private Key Manually
+      </button>
+
+      <button class="dark-btn" type="button" onclick="handleRandomKeys()">
+        Generate Random Keys
+      </button>
+
+      <!-- Upload key from file -->
+      <button class="secondary-btn" type="button"
+              onclick="triggerKeyUpload()" style="margin-top:8px; width:100%;">
+        Upload Key from File
+      </button>
+      <input type="file" id="keyFileInput" accept=".txt" style="display:none;">
+
+      <!-- NEW: Download key to file -->
+      <button class="secondary-btn" type="button"
+              onclick="downloadKeyToFile()" style="margin-top:6px; width:100%;">
+        Download Current Key
+      </button>
+      <!-- NEW: Paste key directly from clipboard -->
+      <button class="secondary-btn" type="button"
+              onclick="pasteKey()" style="margin-top:6px; width:100%;">
+        Paste Key from Clipboard
+      </button>
+
+      <!-- Manual Key Form -->
+      <div id="manualKeyForm" class="kp-form" style="display:none; margin-top:12px;">
+        <label>
+          Private key xA (2 ≤ xA ≤ q−2):
+          <input id="manualXA" type="text">
+        </label>
+
+        <button class="primary-btn" type="button"
+                onclick="saveManualKeys()" style="width:100%; margin-top:8px;">
+          Save Keys
+        </button>
+      </div>
+    </div>
+
+    <!-- PARAMETERS TAB -->
+    <div id="kpContentParams" class="kp-content" style="display:none;">
+      <p>Choose how to set the modulus <b>q</b> and base <b>a</b>.</p>
+      <p style="font-size:13px; color:#607D8B; margin-top:-4px;">
+        <b>q:</b> prime field size &nbsp;&nbsp; <b>a:</b> generator/base
+      </p>
+
+      <div class="param-group">
+        <div class="param-title">Modulus q</div>
+
+        <label class="radio-row">
+          <input type="radio" name="qMode" value="default" checked>
+          Use default 128-bit q
+        </label>
+
+        <label class="radio-row">
+          <input type="radio" name="qMode" value="random">
+          Generate random large q (demo)
+        </label>
+
+        <label class="radio-row">
+          <input type="radio" name="qMode" value="manual">
+          Enter q manually
+        </label>
+
+        <input id="manualQ" class="param-input" type="text"
+               placeholder="q (must be > 3)" style="display:none;">
+      </div>
+
+      <div class="param-group">
+        <div class="param-title">Base a</div>
+
+        <label class="radio-row">
+          <input type="radio" name="aMode" value="default" checked>
+          Use default a = 3
+        </label>
+
+        <label class="radio-row">
+          <input type="radio" name="aMode" value="random">
+          Generate random a (2 ≤ a ≤ q−2)
+        </label>
+
+        <label class="radio-row">
+          <input type="radio" name="aMode" value="manual">
+          Enter a manually
+        </label>
+
+        <input id="manualA" class="param-input" type="text"
+               placeholder="a (2 ≤ a ≤ q−2)" style="display:none;">
+      </div>
+
+      <button class="primary-btn" type="button"
+              onclick="saveParams()" style="margin-top:12px; width:100%;">
+        Save Parameters
+      </button>
+    </div>
+
+    <button class="primary-btn" type="button"
+            onclick="closeKeyParamModal()" style="margin-top:12px; width:100%;">
+      Close
+    </button>
+  </div>
+</div>
+
+<!-- FULLSCREEN BUTTON -->
+<button id="fullscreenBtn" title="Enter fullscreen">
+  <span id="fullscreenIcon">⛶</span>
+</button>
+
+<!-- POPUPS -->
+<div id="copyPopup">Copied</div>
+<div id="emailPopup">Opening email with ciphertext…</div>
+
+<h1>
+  <span class="title-wrap">
+    El-Gamal Cryptography
+    <span class="info">i
+      <span class="tooltip">
+        ElGamal is a public-key encryption scheme in a large prime field.<br><br>
+        1) Enter text or upload .txt<br>
+        2) Generate keys<br>
+        3) Encrypt → ciphertext<br>
+        4) Decrypt → plaintext<br><br>
+        Educational demo (not for real-world security).
+      </span>
+    </span>
+  </span>
+  <button id="lampBtn" class="lamp-btn" type="button" title="Show quick tutorial">
+    💡
+  </button>
+</h1>
+
+<div id="aboutBar">
+  <button id="aboutLink" class="about-link" type="button">About Us</button>
+</div>
+
+<div class="box">
+
+  <textarea id="messageBox" placeholder="Enter plaintext (any characters)…"></textarea>
+
+  <div class="upload-wrapper">
+    <div class="upload-label">Or upload a .txt file:</div>
+    <label class="upload-btn">
+      Choose file
+      <input type="file" id="fileInput" accept=".txt">
+    </label>
+    <div id="fileName" class="file-name">No file chosen</div>
+  </div>
+
+  <div class="steps-toggle">
+    <input type="checkbox" id="showSteps">
+    <label for="showSteps">Show math steps (r, M, K, etc.)</label>
+    <button type="button" class="steps-info-btn" onclick="openInfoModal()">i</button>
+  </div>
+
+  <div class="btn-row">
+
+    <!-- Line 1: main actions -->
+    <div class="btn-line">
+      <button id="keyMainBtn" type="button" class="primary-btn" onclick="openKeyParamModal()">
+        Generate Keys / Set Parameters
+      </button>
+
+      <button type="button" class="primary-btn" onclick="encryptMessage()">Encrypt</button>
+
+      <!-- CHANGED: Decrypt now goes through choice wrapper -->
+      <button type="button" class="primary-btn" onclick="decryptWithKeyChoice()">Decrypt</button>
+    </div>
+
+    <!-- Line 2: key + ciphertext buttons -->
+    <div class="btn-line">
+      <button type="button" class="secondary-green-btn" onclick="copyKey()">
+        Copy Key
+      </button>
+
+      <button type="button" class="secondary-green-btn" onclick="viewPrivateKey()">
+        View Key
+      </button>
+
+      <button type="button" class="secondary-green-btn" onclick="pasteKey()">
+        Paste Key
+      </button>
+
+      <button type="button" class="secondary-green-btn" onclick="copyCiphertextOnly()">
+        Copy Ciphertext
+      </button>
+
+      <button type="button" class="primary-btn" onclick="pasteCiphertext()">
+        Paste Ciphertext
+      </button>
+    </div>
+
+    <!-- Line 3: clear + history -->
+    <div class="btn-line" style="margin-top:4px;">
+      <button id="clearBtn" type="button" class="icon-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.4"
+             stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 6h18" />
+          <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+          <rect x="5" y="6" width="14" height="16" rx="2" />
+          <line x1="10" y1="11" x2="10" y2="17" />
+          <line x1="14" y1="11" x2="14" y2="17" />
+        </svg>
+        <span class="icon-tip">Clear All</span>
+      </button>
+
+      <div class="history-wrapper">
+        <button id="historyBtn" type="button" class="icon-btn">
+          ⏱
+          <span class="icon-tip">History</span>
+        </button>
+        <div id="historyMenu" class="history-menu"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Compact result box -->
+  <div id="resultStrip">
+    <div id="resultHeader">
+      <span id="resultLabel">Result</span>
+    </div>
+    <pre id="resultBox"></pre>
+  </div>
+
+  <div id="outputWrapper" style="position:relative;">
+    <pre id="output"></pre>
+
+    <button id="floatShare" type="button" class="icon-btn" style="position:absolute; top:10px; right:10px; border-radius:8px;">
+      <svg width="18" height="18" viewBox="0 0 24 24"
+        fill="none" stroke="white" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 12v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6"/>
+        <polyline points="16 6 12 2 8 6"/>
+        <line x1="12" y1="2" x2="12" y2="15"/>
+      </svg>
+    </button>
+
+    <div id="floatMenu" style="
+      position:absolute;
+      top:52px;
+      right:10px;
+      background:#FFFFFF;
+      border-radius:10px;
+      width:220px;
+      box-shadow:0 4px 14px rgba(0,0,0,0.25);
+      opacity:0;
+      transform:translateY(-6px);
+      pointer-events:none;
+      transition:opacity 0.25s ease, transform 0.25s ease;
+      overflow:hidden;
+      z-index:200;
+      border:1px solid #CFD8DC;
+    ">
+      <div class="float-item" onclick="copyOutput()">
+        <svg width="18" height="18" viewBox="0 0 24 24"
+          fill="none" stroke="#455A64" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+          <rect x="2" y="2" width="13" height="13" rx="2"></rect>
+        </svg>
+        <span>Copy Full Output</span>
+      </div>
+
+      <div class="float-item" onclick="emailOutput()">
+        <svg width="18" height="18" viewBox="0 0 24 24"
+          fill="none" stroke="#455A64" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+          <polyline points="3,7 12,13 21,7"></polyline>
+        </svg>
+        <span>Email Ciphertext Only</span>
+      </div>
+
+      <div class="float-item" onclick="downloadOutput()">
+        <svg width="18" height="18" viewBox="0 0 24 24"
+          fill="none" stroke="#455A64" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/>
+          <line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        <span>Download Output</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const defaultQ = 170141183460469231731687303715884105727n;
+const defaultA = 3n;
+let q = defaultQ;
+let a = defaultA;
+
+let xA = null;
+let yA = null;
+
+// Master password (in-memory) for protecting private key access
+let masterPassword = null;
+
+let C1Arr = [];
+let C2Arr = [];
+let MBlocks = [];
+let RArr   = [];
+let lastByteLen = 0;
+let lastCiphertext = "";
+let cipherSource = "none"; // "internal" or "pasted"
+
+const encoder = new TextEncoder();
+const decoder = new TextDecoder();
+
+/* ====== NEW: PER-USER PROFILE STORAGE ====== */
+let historyStack = [];
+let sessionBuffer = "";
+
+// We now track the logged-in user by email
+let currentUserEmail = null;
+let currentUserName  = null;
+
+// email -> { name, password, history }
+let userProfiles = {};
+const STORAGE_KEY = "elgamal_accounts_v1";
+ // new key so old data doesn't conflict
+function openSignIn() {
+  document.getElementById("loginOverlay").style.display = "none";
+  document.getElementById("signInOverlay").style.display = "flex";
+}
+
+function openSignUp() {
+  document.getElementById("loginOverlay").style.display = "none";
+  document.getElementById("signUpOverlay").style.display = "flex";
+}
+
+function backToMainLogin() {
+  document.getElementById("signInOverlay").style.display = "none";
+  document.getElementById("signUpOverlay").style.display = "none";
+  document.getElementById("loginOverlay").style.display = "flex";
+}
+
+
+function loadProfiles() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    userProfiles = raw ? JSON.parse(raw) : {};
+  } catch (e) {
+    console.error("Failed to load profiles:", e);
+    userProfiles = {};
+  }
+}
+
+function saveProfiles() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(userProfiles));
+  } catch (e) {
+    console.error("Failed to save profiles:", e);
+  }
+}
+/* ========================================== */
+
+// Return ciphertext as one long number string (no | ; or spaces)
+function getCleanCiphertext() {
+  if (!lastCiphertext || !lastCiphertext.trim()) return "";
+  return lastCiphertext.replace(/[^0-9]+/g, "");
+}
+
+/* undo / redo for textarea */
+const msgBox = document.getElementById("messageBox");
+const undoStack = [''];
+let redoStack = [];
+msgBox.addEventListener("input", () => {
+  undoStack.push(msgBox.value);
+  if (undoStack.length > 200) undoStack.shift();
+  redoStack = [];
+});
+function undoInput() {
+  if (undoStack.length <= 1) return;
+  const cur = undoStack.pop();
+  redoStack.push(cur);
+  msgBox.value = undoStack[undoStack.length - 1];
+}
+function redoInput() {
+  if (!redoStack.length) return;
+  const v = redoStack.pop();
+  undoStack.push(v);
+  msgBox.value = v;
+}
+
+/* SIGN-IN / WELCOME */
+function doSignUp() {
+  const name = document.getElementById("signupName").value.trim();
+  const email = document.getElementById("signupEmail").value.trim().toLowerCase();
+  const password = document.getElementById("signupPassword").value;
+
+  if (!name || !email || !password) {
+    alert("All fields are required.");
+    return;
+  }
+
+  loadProfiles();
+
+  if (userProfiles[email]) {
+    alert("This email is already registered. Please Sign In.");
+    return;
+  }
+
+  // Create new user
+  userProfiles[email] = {
+    name,
+    password,
+    history: []
+  };
+  saveProfiles();
+
+  alert("Account created! You may sign in now.");
+  backToMainLogin();
+}
+
+function doSignIn() {
+  const email = document.getElementById("signinEmail").value.trim().toLowerCase();
+  const password = document.getElementById("signinPassword").value;
+
+  if (!email || !password) {
+    alert("Enter your email and password.");
+    return;
+  }
+
+  loadProfiles();
+
+  const profile = userProfiles[email];
+  if (!profile) {
+    alert("Account not found. Please Sign Up.");
+    return;
+  }
+
+  if (profile.password !== password) {
+    alert("Incorrect password.");
+    return;
+  }
+
+  currentUserEmail = email;
+  currentUserName  = profile.name;
+
+  historyStack = profile.history || [];
+  sessionBuffer = "";
+
+  updateLoginUI();
+  document.getElementById("signInOverlay").style.display = "none";
+
+  document.getElementById("welcomeNameSpan").textContent = currentUserName;
+  document.getElementById("welcomeOverlay").style.display = "flex";
+  showIntro();
+}
+
+function closeWelcome() {
+  document.getElementById("welcomeOverlay").style.display = "none";
+}
+function showTutorial() {
+  document.getElementById("welcomeIntro").style.display = "none";
+  document.getElementById("welcomeTutorial").style.display = "block";
+}
+function showIntro() {
+  document.getElementById("welcomeIntro").style.display = "block";
+  document.getElementById("welcomeTutorial").style.display = "none";
+}
+const selectedSteps = new Set();
+function updateTutorialStartButton() {
+  const btn = document.getElementById("tutorialStartBtn");
+  if (!btn) return;
+  btn.disabled = selectedSteps.size !== 5;
+}
+document.querySelectorAll("#welcomeOverlay .t-step").forEach(card => {
+  card.addEventListener("click", () => {
+    const step = card.getAttribute("data-step");
+    if (!selectedSteps.has(step)) {
+      selectedSteps.add(step);
+      card.classList.add("active");
+    }
+    updateTutorialStartButton();
+  });
+});
+
+/* MODALS */
+function openInfoModal() { document.getElementById("infoModal").style.display = "flex"; }
+function closeInfoModal() { document.getElementById("infoModal").style.display = "none"; }
+document.getElementById("infoModal").addEventListener("click", e => {
+  if (e.target.id === "infoModal") closeInfoModal();
+});
+const lampBtn = document.getElementById("lampBtn");
+function openQuickTutorialOverlay() {
+  document.getElementById("quickTutorialOverlay").style.display = "flex";
+  lampBtn.classList.add("lamp-active");
+}
+function closeQuickTutorialOverlay() {
+  document.getElementById("quickTutorialOverlay").style.display = "none";
+  lampBtn.classList.remove("lamp-active");
+}
+document.getElementById("quickTutorialOverlay").addEventListener("click", e => {
+  if (e.target.id === "quickTutorialOverlay") closeQuickTutorialOverlay();
+});
+lampBtn.addEventListener("click", openQuickTutorialOverlay);
+
+function openAboutModal() { document.getElementById("aboutModal").style.display = "flex"; }
+function closeAboutModal() { document.getElementById("aboutModal").style.display = "none"; }
+document.getElementById("aboutModal").addEventListener("click", e => {
+  if (e.target.id === "aboutModal") closeAboutModal();
+});
+document.getElementById("aboutLink").addEventListener("click", openAboutModal);
+
+/* KEY / PARAM MODAL */
+function openKeyParamModal() {
+  document.getElementById("keyParamModal").style.display = "flex";
+  showKeyTab("keys");
+  updateParamInputs();
+}
+function closeKeyParamModal() {
+  document.getElementById("keyParamModal").style.display = "none";
+}
+function showKeyTab(tab) {
+  const keysTabBtn = document.getElementById("kpTabKeys");
+  const paramsTabBtn = document.getElementById("kpTabParams");
+  const keysContent = document.getElementById("kpContentKeys");
+  const paramsContent = document.getElementById("kpContentParams");
+
+  if (tab === "keys") {
+    keysTabBtn.classList.add("kp-tab-active");
+    paramsTabBtn.classList.remove("kp-tab-active");
+    keysContent.style.display = "block";
+    paramsContent.style.display = "none";
+  } else {
+    paramsTabBtn.classList.add("kp-tab-active");
+    keysTabBtn.classList.remove("kp-tab-active");
+    paramsContent.style.display = "block";
+    keysContent.style.display = "none";
+  }
+}
+
+/* MASTER PASSWORD HELPERS */
+function ensureMasterPassword() {
+  if (masterPassword) return true;
+  const p1 = prompt("Set a master password to protect your private key:");
+  if (!p1) {
+    alert("Master password is required to protect the private key in this demo.");
+    return false;
+  }
+  const p2 = prompt("Confirm master password:");
+  if (p1 !== p2) {
+    alert("Passwords do not match. Please try again.");
+    return false;
+  }
+  masterPassword = p1;
+  alert("Master password set. You will need it to copy, download, or view your private key.");
+  return true;
+}
+
+function verifyMasterPassword() {
+  if (!masterPassword) {
+    alert("No master password is set yet. Generate or paste a key first.");
+    return false;
+  }
+  const input = prompt("Enter master password to access the private key:");
+  if (input !== masterPassword) {
+    alert("Incorrect master password.");
+    return false;
+  }
+  return true;
+}
+
+/* VIEW PRIVATE KEY (BUTTON) */
+function viewPrivateKey() {
+  if (!xA || !yA) {
+    alert("No key available yet.");
+    return;
+  }
+  if (!verifyMasterPassword()) return;
+
+  const infoLines = [
+    `q = ${q}`,
+    `a = ${a}`,
+    `Private key xA = ${xA}`,
+    `Public key yA = ${yA}`
+  ];
+  outBlock("Private Key (Revealed)", infoLines);
+
+  const resultBox = document.getElementById("resultBox");
+  const resultLabel = document.getElementById("resultLabel");
+  if (resultBox) resultBox.textContent = `xA = ${xA}`;
+  if (resultLabel) resultLabel.textContent = "Private Key";
+
+  alert("Private key xA: " + xA.toString());
+}
+
+/* KEYS TAB */
+function showManualKeyForm() {
+  document.getElementById("manualKeyForm").style.display = "block";
+}
+
+function handleRandomKeys() {
+  if (!q || !a) {
+    alert("Please set parameters (q, a) first.");
+    return;
+  }
+  if (!ensureMasterPassword()) return;
+
+  xA = randomBigIntBelow(q - 3n) + 2n; // [2, q-2]
+  yA = modExp(a, xA, q);
+
+  outBlock("Random Key Generation", [
+    `q = ${q}`,
+    `a = ${a}`,
+    `Private key xA = [PROTECTED]`,
+    `Public key yA = a^xA mod q = ${yA}`
+  ]);
+
+  closeKeyParamModal();
+}
+
+function saveManualKeys() {
+  const xStr = document.getElementById("manualXA").value.trim();
+  if (!xStr) {
+    alert("Please enter the private key xA.");
+    return;
+  }
+
+  let x;
+  try {
+    x = BigInt(xStr);
+  } catch {
+    alert("Invalid number format for xA.");
+    return;
+  }
+
+  if (x < 2n || x > (q - 2n)) {
+    alert("xA must be between 2 and q−2.");
+    return;
+  }
+
+  if (!ensureMasterPassword()) return;
+
+  xA = x;
+  yA = modExp(a, xA, q);
+
+  outBlock("Key Generation (Manual)", [
+    `q = ${q}`,
+    `a = ${a}`,
+    `Private key xA = [PROTECTED]`,
+    `Public key yA = a^xA mod q = ${yA}`
+  ]);
+
+  closeKeyParamModal();
+}
+
+// Trigger hidden file input for key upload
+function triggerKeyUpload() {
+  const input = document.getElementById("keyFileInput");
+  if (input) input.click();
+}
+
+// Handle uploaded key file: expects a number for xA
+function handleKeyFileChange(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const text = String(ev.target.result || "").trim();
+    if (!text) {
+      alert("Key file is empty.");
+      return;
+    }
+
+    // Parse q, a, xA, yA from file if present
+    let qMatch = text.match(/q\s*=\s*(\d+)/i);
+    let aMatch = text.match(/a\s*=\s*(\d+)/i);
+    let xMatch = text.match(/xA\s*=\s*(\d+)/i);
+    let yMatch = text.match(/yA\s*=\s*(\d+)/i);
+
+    // Fallback: find numbers
+    const nums = text.match(/\d+/g) || [];
+
+    // Infer missing values like in pasteKey()
+    if (!xMatch) {
+      if (nums.length === 1) {
+        xMatch = { 1: nums[0] };
+      } else if (nums.length === 2) {
+        qMatch = { 1: nums[0] };
+        xMatch = { 1: nums[1] };
+      } else if (nums.length >= 3) {
+        qMatch = { 1: nums[0] };
+        aMatch = { 1: nums[1] };
+        xMatch = { 1: nums[2] };
+        if (nums.length >= 4) {
+          yMatch = { 1: nums[3] };
+        }
+      }
+    }
+
+    if (!xMatch) {
+      alert("Could not find a numeric private key xA in file.");
+      return;
+    }
+
+    let newQ = q;
+    let newA = a;
+    let newXA, newYA;
+
+    if (qMatch) newQ = BigInt(qMatch[1]);
+    if (aMatch) newA = BigInt(aMatch[1]);
+    newXA = BigInt(xMatch[1]);
+
+    if (newQ <= 3n) {
+      alert("q from file is invalid (must be > 3).");
+      return;
+    }
+    if (newXA < 2n || newXA > (newQ - 2n)) {
+      alert("xA must be between 2 and q−2.");
+      return;
+    }
+
+    if (yMatch) newYA = BigInt(yMatch[1]);
+    else newYA = modExp(newA, newXA, newQ);
+
+    if (!ensureMasterPassword()) return;
+
+    // SAVE VALUES
+    q = newQ;
+    a = newA;
+    xA = newXA;
+    yA = newYA;
+
+    outBlock("Key Upload", [
+      `q = ${q}`,
+      `a = ${a}`,
+      `Private key xA = [PROTECTED]`,
+      `Public key yA = ${yA}`
+    ]);
+
+    closeKeyParamModal();
+  };
+
+  reader.readAsText(file);
+}
+
+/* DOWNLOAD KEY TO FILE */
+function downloadKeyToFile() {
+  if (!xA || !yA) {
+    alert("No key available yet. Generate or enter a key first.");
+    return;
+  }
+  if (!verifyMasterPassword()) return;
+
+  const content = `q = ${q}\na = ${a}\nPrivate key xA = ${xA}\nPublic key yA = ${yA}\n`;
+  const blob = new Blob([content], { type: "text/plain" });
+  const url = URL.createObjectURL(blob);
+  const aEl = document.createElement("a");
+  aEl.href = url;
+  aEl.download = "elgamal_key.txt";
+  document.body.appendChild(aEl);
+  aEl.click();
+  document.body.removeChild(aEl);
+  URL.revokeObjectURL(url);
+  showPopup("copyPopup", "Key file downloaded");
+}
+
+/* PARAMETERS TAB */
+function updateParamInputs() {
+  const qMode = document.querySelector('input[name="qMode"]:checked')?.value;
+  const aMode = document.querySelector('input[name="aMode"]:checked')?.value;
+
+  document.getElementById("manualQ").style.display =
+    (qMode === "manual") ? "block" : "none";
+  document.getElementById("manualA").style.display =
+    (aMode === "manual") ? "block" : "none";
+}
+
+function saveParams() {
+  const qMode = document.querySelector('input[name="qMode"]:checked').value;
+  const aMode = document.querySelector('input[name="aMode"]:checked').value;
+
+  let qNew = q;
+  let aNew = a;
+
+  if (qMode === "default") {
+    qNew = defaultQ;
+  } else if (qMode === "random") {
+    let cand;
+    const min = 1n << 64n;
+    do {
+      cand = randomBigIntBits(128) | 1n;
+    } while (cand <= min);
+    qNew = cand;
+  } else if (qMode === "manual") {
+    const qStr = document.getElementById("manualQ").value.trim();
+    if (!qStr) {
+      alert("Please enter q.");
+      return;
+    }
+    try {
+      qNew = BigInt(qStr);
+    } catch {
+      alert("Invalid number format for q.");
+      return;
+    }
+    if (qNew <= 3n) {
+      alert("q must be > 3.");
+      return;
+    }
+  }
+
+  if (aMode === "default") {
+    aNew = 3n;
+  } else if (aMode === "random") {
+    if (qNew <= 4n) {
+      alert("Choose q > 4 before generating a random a.");
+      return;
+    }
+    aNew = randomBigIntBelow(qNew - 3n) + 2n;
+  } else if (aMode === "manual") {
+    const aStr = document.getElementById("manualA").value.trim();
+    if (!aStr) {
+      alert("Please enter a.");
+      return;
+    }
+    try {
+      aNew = BigInt(aStr);
+    } catch {
+      alert("Invalid number format for a.");
+      return;
+    }
+    if (aNew < 2n || aNew > (qNew - 2n)) {
+      alert("a must be between 2 and q−2.");
+      return;
+    }
+  }
+
+  q = qNew;
+  a = aNew;
+
+  const lines = [
+    `q = ${q}`,
+    `a = ${a}`
+  ];
+  if (qMode === "random") {
+    lines.push("Note: q is not tested for primality (demo only).");
+  }
+
+  outBlock("Parameters", lines);
+  closeKeyParamModal();
+}
+
+/* SIGN OUT */
+function openLogoutOverlay() {
+  document.getElementById("logoutOverlay").style.display = "flex";
+}
+function closeLogoutOverlay() {
+  document.getElementById("logoutOverlay").style.display = "none";
+}
+function goHomeFromLogout() {
+  closeLogoutOverlay();
+  clearOut();
+  document.getElementById("welcomeOverlay").style.display = "none";
+  document.getElementById("loginOverlay").style.display = "flex";
+}
+function backFromLogout() {
+  closeLogoutOverlay();
+}
+
+/* FULLSCREEN */
+const fullscreenBtn = document.getElementById("fullscreenBtn");
+const fullscreenIcon = document.getElementById("fullscreenIcon");
+function updateFullscreenUI() {
+  if (document.fullscreenElement) {
+    fullscreenIcon.textContent = "⇱";
+    fullscreenBtn.title = "Exit fullscreen";
+  } else {
+    fullscreenIcon.textContent = "⛶";
+    fullscreenBtn.title = "Enter fullscreen";
+  }
+}
+function toggleFullScreen() {
+  if (!document.fullscreenElement) {
+    document.documentElement.requestFullscreen().catch(()=>{});
+  } else {
+    document.exitFullscreen().catch(()=>{});
+  }
+}
+fullscreenBtn.addEventListener("click", toggleFullScreen);
+document.addEventListener("fullscreenchange", updateFullscreenUI);
+updateFullscreenUI();
+
+/* MATH */
+function modExp(base, exp, mod) {
+  base = ((base % mod) + mod) % mod;
+  let r = 1n;
+  while (exp > 0n) {
+    if (exp & 1n) r = (r * base) % mod;
+    base = (base * base) % mod;
+    exp >>= 1n;
+  }
+  return r;
+}
+function modInverse(aVal, m) {
+  let a0 = ((aVal % m) + m) % m;
+  let m0 = m, x0 = 0n, x1 = 1n;
+  while (a0 > 1n && m !== 0n) {
+    const qDiv = a0 / m;
+    [a0, m]  = [m, a0 % m];
+    [x0, x1] = [x1 - qDiv * x0, x0];
+  }
+  if (x1 < 0n) x1 += m0;
+  return x1;
+}
+function randomBigIntBits(bits) {
+  let result = 0n;
+  let remaining = bits;
+  while (remaining > 0) {
+    const chunk = Math.min(remaining, 32);
+    const rand = Math.floor(Math.random() * Math.pow(2, chunk));
+    result = (result << BigInt(chunk)) | BigInt(rand);
+    remaining -= chunk;
+  }
+  return result;
+}
+function randomBigIntBelow(max) {
+  const bits = max.toString(2).length;
+  let result;
+  do { result = randomBigIntBits(bits); }
+  while (result >= max || result === 0n);
+  return result;
+}
+function bytesToBlocks(bytes) {
+  const arr = [];
+  for (let i = 0; i < bytes.length; i += 8) {
+    let b = 0n;
+    const len = Math.min(8, bytes.length - i);
+    for (let j = 0; j < len; j++) {
+      b |= BigInt(bytes[i + j]) << (8n * BigInt(j));
+    }
+    arr.push(b);
+  }
+  return arr;
+}
+function blocksToBytes(blocks, totalLen) {
+  const tmp = [];
+  for (const b0 of blocks) {
+    let x = b0;
+    for (let j = 0; j < 8; j++) {
+      tmp.push(Number(x & 255n));
+      x >>= 8n;
+    }
+  }
+  return new Uint8Array(tmp.slice(0, totalLen));
+}
+
+/* OUTPUT + CLEAR */
+function outBlock(title, lines) {
+  let block = `<span class='title'>${title}</span>\n`;
+  lines.forEach(l => block += l + "\n");
+  block += "\n";
+  const out = document.getElementById("output");
+  out.innerHTML = block + out.innerHTML;
+  sessionBuffer += block;
+}
+function clearOut() {
+  const inputMsg = msgBox.value;
+  const fileNameText = document.getElementById("fileName").textContent;
+
+    if (sessionBuffer.trim() || inputMsg.trim() || fileNameText !== "No file chosen") {
+    const record =
+      "INPUT:\n" + inputMsg + "\nFILE:\n" + fileNameText + "\n\n" + sessionBuffer;
+
+    historyStack.push(record);
+
+    // Save per-email history to localStorage
+    if (currentUserEmail) {
+      const existing = userProfiles[currentUserEmail] || {
+        name: currentUserName || currentUserEmail,
+        password: "", // not touched here
+        history: []
+      };
+      existing.history = historyStack;
+      userProfiles[currentUserEmail] = existing;
+      saveProfiles();
+    }
+  }
+
+
+  // Clear UI
+  sessionBuffer = "";
+  document.getElementById("output").innerHTML = "";
+  msgBox.value = "";
+  msgBox.placeholder = "Enter plaintext (any characters)…";
+  document.getElementById("fileInput").value = "";
+  document.getElementById("fileName").textContent = "No file chosen";
+
+  // Reset result strip
+  const resultBox = document.getElementById("resultBox");
+  const resultLabel = document.getElementById("resultLabel");
+  if (resultBox) resultBox.textContent = "";
+  if (resultLabel) resultLabel.textContent = "Result";
+
+  // 🔑 Reset cryptographic state
+  C1Arr = [];
+  C2Arr = [];
+  MBlocks = [];
+  RArr = [];
+  lastByteLen = 0;
+  lastCiphertext = "";
+  cipherSource = "none";
+
+  // 🔑 Clear keys so decrypt will require new key
+  xA = null;
+  yA = null;
+}
+
+/* POPUPS / SHARE */
+function showPopup(id, text) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  if (text) el.textContent = text;
+  el.style.opacity = "1";
+  setTimeout(() => { el.style.opacity = "0"; }, 1500);
+}
+function copyOutput() {
+  const text = document.getElementById("output").innerText.trim();
+  if (!text) return;
+  navigator.clipboard.writeText(text);
+  showPopup("copyPopup", "Full output copied");
+  closeShareMenu();
+}
+function copyCiphertextOnly() {
+  const clean = getCleanCiphertext();
+  if (!clean) {
+    alert("No ciphertext available yet. Encrypt a message first.");
+    return;
+  }
+  navigator.clipboard.writeText(clean);
+  showPopup("copyPopup", "Ciphertext copied");
+}
+
+// Copy current key (q, a, xA, yA)
+function copyKey() {
+  if (!xA || !yA) {
+    alert("No key available yet. Generate or enter a key first.");
+    return;
+  }
+  if (!verifyMasterPassword()) return;
+
+  const text = `q = ${q}\na = ${a}\nPrivate key xA = ${xA}\nPublic key yA = ${yA}`;
+  navigator.clipboard.writeText(text);
+  showPopup("copyPopup", "Key copied");
+}
+
+function emailOutput() {
+ const clean = getCleanCiphertext();
+  if (!clean) {
+    alert("No ciphertext available yet. Encrypt a message first.");
+    return;
+  }
+
+  closeShareMenu();
+  showPopup("emailPopup");
+
+  const subject = encodeURIComponent("ElGamal Ciphertext");
+  const body    = encodeURIComponent(clean);
+  const mailLink = `mailto:?subject=${subject}&body=${body}`;
+
+  try {
+    window.open(mailLink, "_self");
+  } catch {
+    window.location.href = mailLink;
+  }
+}
+
+/* PASTE CIPHERTEXT – keep only ciphertext */
+async function pasteCiphertext() {
+  if (!navigator.clipboard || !navigator.clipboard.readText) {
+    alert("Clipboard reading is not supported. Paste manually (Ctrl+V).");
+    return;
+  }
+  try {
+    let raw = (await navigator.clipboard.readText()) || "";
+    raw = raw.trim();
+    if (!raw) {
+      alert("Clipboard is empty.");
+      return;
+    }
+    const lines = raw.split(/\r?\n/).reverse();
+    const lineWithBars = lines.find(l => l.includes("|"));
+    if (lineWithBars) raw = lineWithBars;
+    raw = raw.replace(/[^0-9|; ]+/g, "").trim();
+    msgBox.value = raw;
+    msgBox.placeholder = "Enter ciphertext…";
+    cipherSource = "pasted";
+  } catch {
+    alert("Could not read from clipboard. Please paste manually (Ctrl+V).");
+  }
+}
+
+/* PASTE KEY FROM CLIPBOARD */
+async function pasteKey() {
+  if (!navigator.clipboard || !navigator.clipboard.readText) {
+    alert("Clipboard reading is not supported. Paste manually.");
+    return;
+  }
+  try {
+    let raw = (await navigator.clipboard.readText()) || "";
+    raw = raw.trim();
+    if (!raw) {
+      alert("Clipboard is empty.");
+      return;
+    }
+
+    // 1) First try structured format: q = ..., a = ..., xA = ..., yA = ...
+    let qMatch = raw.match(/q\s*=\s*([0-9]+)/i);
+    let aMatch = raw.match(/a\s*=\s*([0-9]+)/i);
+    let xMatch = raw.match(/xA\s*=\s*([0-9]+)/i);
+    let yMatch = raw.match(/yA\s*=\s*([0-9]+)/i);
+
+    // 2) Fallback: only digits in the text (no labels)
+    const nums = raw.match(/\d+/g) || [];
+
+    if (!xMatch) {
+      // If still no xA label, try to infer from bare numbers
+      if (nums.length === 1) {
+        // Just xA
+        xMatch = { 1: nums[0] };
+      } else if (nums.length === 2) {
+        // q, xA
+        qMatch = { 1: nums[0] };
+        xMatch = { 1: nums[1] };
+      } else if (nums.length >= 3) {
+        // q, a, xA, (optional yA)
+        qMatch = { 1: nums[0] };
+        aMatch = { 1: nums[1] };
+        xMatch = { 1: nums[2] };
+        if (nums.length >= 4) {
+          yMatch = { 1: nums[3] };
+        }
+      }
+    }
+
+    if (!xMatch) {
+      alert("Could not find a private key xA in the clipboard text.");
+      return;
+    }
+
+    let newQ = q;
+    let newA = a;
+    let newXA, newYA;
+
+    if (qMatch) {
+      newQ = BigInt(qMatch[1]);
+    }
+    if (aMatch) {
+      newA = BigInt(aMatch[1]);
+    }
+    newXA = BigInt(xMatch[1]);
+
+    if (newQ <= 3n) {
+      alert("Parsed q is invalid (must be > 3).");
+      return;
+    }
+    if (newXA < 2n || newXA > newQ - 2n) {
+      alert("Parsed xA is not in [2, q−2].");
+      return;
+    }
+
+    if (yMatch) {
+      newYA = BigInt(yMatch[1]);
+    } else {
+      newYA = modExp(newA, newXA, newQ);
+    }
+
+    if (!ensureMasterPassword()) return;
+
+    q = newQ;
+    a = newA;
+    xA = newXA;
+    yA = newYA;
+
+    outBlock("Key Paste", [
+      `q = ${q}`,
+      `a = ${a}`,
+      `Private key xA = [PROTECTED]`,
+      `Public key yA = ${yA}`
+    ]);
+
+    const resultBox = document.getElementById("resultBox");
+    const resultLabel = document.getElementById("resultLabel");
+    if (resultBox) resultBox.textContent = "Key pasted successfully.";
+    if (resultLabel) resultLabel.textContent = "Key Status";
+
+  } catch (err) {
+    console.error(err);
+    alert("Failed to read key from clipboard.");
+  }
+}
+
+/* FILE UPLOAD */
+document.getElementById("fileInput").addEventListener("change", e => {
+  const file = e.target.files[0];
+  const fileNameElem = document.getElementById("fileName");
+  if (!file) {
+    fileNameElem.textContent = "No file chosen";
+    return;
+  }
+  fileNameElem.textContent = file.name;
+  const reader = new FileReader();
+  reader.onload = ev => { msgBox.value = ev.target.result; };
+  reader.readAsText(file);
+});
+
+/* ENCRYPT / DECRYPT */
+function encryptMessage() {
+  if (!xA || !yA) {
+    alert("Set keys first using the 'Generate Keys / Set Parameters' button.");
+    return;
+  }
+  msgBox.placeholder = "Enter plaintext (any characters)…";
+  const text = msgBox.value;
+  if (!text) { alert("Enter plaintext first."); return; }
+
+  const showSteps = document.getElementById("showSteps").checked;
+  const bytes = encoder.encode(text);
+  lastByteLen = bytes.length;
+  const blocks = bytesToBlocks(bytes);
+  MBlocks = []; C1Arr = []; C2Arr = []; RArr = []; lastCiphertext = "";
+
+  blocks.forEach(M => {
+    const r  = randomBigIntBelow(q - 2n) + 1n;
+    const C1 = modExp(a,  r, q);
+    const C2 = (modExp(yA, r, q) * M) % q;
+    C1Arr.push(C1); C2Arr.push(C2); MBlocks.push(M); RArr.push(r);
+  });
+
+  const lines = [];
+  lines.push(`q = ${q}`);
+  lines.push(`a = ${a}`);
+  lines.push(`Plaintext length (bytes): ${lastByteLen}`);
+  lines.push(`Blocks (64-bit): ${blocks.length}`);
+  const preview = Math.min(5, blocks.length);
+  for (let i = 0; i < preview; i++) {
+    lines.push(`Block ${i + 1}: C1 = ${C1Arr[i]}, C2 = ${C2Arr[i]}`);
+  }
+  if (blocks.length > 5) lines.push(`(${blocks.length - 5} more…)`);
+
+  if (showSteps) {
+    lines.push("");
+    lines.push("=== Encryption steps (per block) ===");
+    for (let i = 0; i < blocks.length; i++) {
+      lines.push(`Block ${i + 1}:`);
+      lines.push(`  M   = ${MBlocks[i]}`);
+      lines.push(`  r   = ${RArr[i]}`);
+      lines.push(`  C1  = a^r mod q = ${C1Arr[i]}`);
+      lines.push(`  C2  = yA^r * M mod q = ${C2Arr[i]}`);
+      lines.push("");
+    }
+  }
+
+  let full = "";
+  for (let i = 0; i < blocks.length; i++) {
+    full += `${C1Arr[i]}|${C2Arr[i]}`;
+    if (i < blocks.length - 1) full += " ; ";
+  }
+  lastCiphertext = full;
+  cipherSource = "internal";
+
+  lines.push(`Ciphertext length (chars): ${full.length}`);
+  lines.push("");
+  lines.push("Full Ciphertext:");
+  lines.push(full);
+
+  const resultBox = document.getElementById("resultBox");
+  const resultLabel = document.getElementById("resultLabel");
+  if (resultBox) resultBox.textContent = full;
+  if (resultLabel) resultLabel.textContent = "Ciphertext";
+
+  outBlock("Encryption", lines);
+}
+
+/* NEW: Decrypt with choice of reusing or changing key */
+function decryptWithKeyChoice() {
+  // 1) Make sure we actually have ciphertext to decrypt
+  if (!C1Arr.length) {
+    alert("No ciphertext available to decrypt. Encrypt a message first.");
+    return;
+  }
+
+  // 2) Make sure a key already exists
+  if (!xA || !yA) {
+    alert("No key is set yet.\n\nPlease generate, paste, or upload a key before decrypting.");
+    openKeyParamModal();
+    showKeyTab("keys");
+    return;
+  }
+
+  // 3) Ask user if they want to reuse the current key
+  const reuse = confirm(
+    "Use current key for decryption?\n\n" +
+    "OK = Yes, use the current key\n" +
+    "Cancel = No, I want to change the key first"
+  );
+
+  if (!reuse) {
+    // User said "No": guide them clearly
+    alert(
+      "Before decrypting, please paste, upload, or generate a key.\n\n" +
+      "The key controls how the ciphertext is decrypted."
+    );
+    openKeyParamModal();
+    showKeyTab("keys");
+    return;
+  }
+
+  // 4) User chose to reuse the current key → normal decryption
+  decryptMessage();
+}
+
+function decryptMessage() {
+  if (!C1Arr.length) {
+    alert("No ciphertext available to decrypt. Encrypt something first.");
+    return;
+  }
+  const showSteps = document.getElementById("showSteps").checked;
+  const blocks = [];
+  const lines  = [];
+
+  for (let i = 0; i < C1Arr.length; i++) {
+    const K    = modExp(C1Arr[i], xA, q);
+    const Kinv = modInverse(K, q);
+    const M    = (C2Arr[i] * Kinv) % q;
+    blocks.push(M);
+
+    if (showSteps) {
+      lines.push(`Block ${i + 1} (decryption):`);
+      lines.push(`  C1   = ${C1Arr[i]}`);
+      lines.push(`  C2   = ${C2Arr[i]}`);
+      lines.push(`  K    = C1^xA mod q = ${K}`);
+      lines.push(`  Kinv = K^(-1) mod q = ${Kinv}`);
+      lines.push(`  M    = C2 * Kinv mod q = ${M}`);
+      lines.push("");
+    }
+  }
+
+  const bytes     = blocksToBytes(blocks, lastByteLen);
+  const recovered = decoder.decode(bytes);
+  lines.unshift(`Blocks decrypted: ${blocks.length}`);
+  lines.push(`Recovered plaintext: "${recovered}"`);
+
+  const resultBox = document.getElementById("resultBox");
+  const resultLabel = document.getElementById("resultLabel");
+  if (resultBox) resultBox.textContent = recovered;
+  if (resultLabel) resultLabel.textContent = "Recovered Plaintext";
+
+  outBlock("Decryption", lines);
+
+  if (cipherSource === "internal") {
+    msgBox.value = "";
+    msgBox.placeholder = "Enter ciphertext…";
+  }
+}
+
+/* CLEAR HISTORY */
+function clearHistory() {
+  if (!historyStack.length) {
+    alert("History is already empty.");
+    return;
+  }
+
+  const confirmClear = confirm("Clear all saved sessions for this account?");
+  if (!confirmClear) return;
+
+  // Clear in-memory history
+  historyStack = [];
+  sessionBuffer = "";
+
+  // Also clear stored history for the signed-in user
+  if (currentUserEmail) {
+    const existing = userProfiles[currentUserEmail] || {
+      name: currentUserName || currentUserEmail,
+      password: "",
+      history: []
+    };
+    existing.history = [];
+    userProfiles[currentUserEmail] = existing;
+    saveProfiles();
+  }
+
+  // Update the menu if it's open
+  const menu = document.getElementById("historyMenu");
+  if (menu) {
+    menu.innerHTML = "";
+    const empty = document.createElement("div");
+    empty.className = "history-entry empty";
+    empty.style.opacity = "0.6";
+    empty.style.cursor = "default";
+    empty.textContent = "No History Yet";
+    menu.appendChild(empty);
+  }
+}
+
+/* HISTORY */
+document.getElementById("historyBtn").onclick = () => {
+  const menu = document.getElementById("historyMenu");
+  menu.classList.toggle("open");
+  menu.innerHTML = "";
+
+  // Add "Clear History" button at the top
+  const clearDiv = document.createElement("div");
+  clearDiv.className = "history-entry history-clear";
+  clearDiv.textContent = "Clear History";
+  clearDiv.onclick = () => {
+    clearHistory();
+  };
+  menu.appendChild(clearDiv);
+
+  if (historyStack.length === 0) {
+    const empty = document.createElement("div");
+    empty.className = "history-entry empty";
+    empty.style.opacity = "0.6";
+    empty.style.cursor = "default";
+    empty.textContent = "No History Yet";
+    menu.appendChild(empty);
+    return;
+  }
+
+  historyStack.forEach((session, i) => {
+    const div = document.createElement("div");
+    div.className = "history-entry";
+    div.textContent = "Session " + (i + 1);
+    div.onclick = () => {
+      const inputSplit = session.split("INPUT:\n");
+      if (inputSplit.length > 1) {
+        const afterInput = inputSplit[1];
+        const fileSplit = afterInput.split("FILE:\n");
+        const savedInput = fileSplit[0].trim();
+        let savedFile = "";
+        let rest = "";
+        if (fileSplit.length > 1) {
+          const fileAndOutput = fileSplit[1].split("\n\n");
+          savedFile = fileAndOutput[0].trim();
+          rest = fileAndOutput.slice(1).join("\n\n");
+        }
+        msgBox.value = savedInput;
+        document.getElementById("fileName").textContent =
+          savedFile || "No file chosen";
+        document.getElementById("output").innerHTML = rest;
+        sessionBuffer = rest;
+      }
+      menu.classList.remove("open");
+    };
+    menu.appendChild(div);
+  });
+};
+document.addEventListener("click", e => {
+  const btn = document.getElementById("historyBtn");
+  const menu = document.getElementById("historyMenu");
+  if (btn && menu && !btn.contains(e.target) && !menu.contains(e.target)) {
+    menu.classList.remove("open");
+  }
+});
+
+/* SHARE MENU */
+const shareBtn = document.getElementById("floatShare");
+const shareMenu = document.getElementById("floatMenu");
+function openShareMenu() {
+  shareMenu.style.opacity = "1";
+  shareMenu.style.transform = "translateY(0)";
+  shareMenu.style.pointerEvents = "auto";
+}
+function closeShareMenu() {
+  shareMenu.style.opacity = "0";
+  shareMenu.style.transform = "translateY(-6px)";
+  shareMenu.style.pointerEvents = "none";
+}
+shareBtn.addEventListener("mouseenter", openShareMenu);
+shareBtn.addEventListener("mouseleave", () => {
+  setTimeout(() => {
+    if (!shareBtn.matches(":hover") && !shareMenu.matches(":hover")) {
+      closeShareMenu();
+    }
+  }, 120);
+});
+shareMenu.addEventListener("mouseenter", openShareMenu);
+shareMenu.addEventListener("mouseleave", () => {
+  setTimeout(() => {
+    if (!shareBtn.matches(":hover") && !shareMenu.matches(":hover")) {
+      closeShareMenu();
+    }
+  }, 120);
+});
+
+/* LOGIN / SIGN-OUT UI */
+function updateLoginUI() {
+  const status = document.getElementById("loginStatus");
+  const logoutBtn = document.getElementById("logoutBtn");
+
+  if (currentUserEmail) {
+    const display = currentUserName || currentUserEmail;
+    status.textContent = "Signed in as " + display;
+    logoutBtn.style.display = "inline-block";
+  } else {
+    status.textContent = "";
+    logoutBtn.style.display = "none";
+  }
+}
+
+
+function logoutUser() {
+  // Save current user's history before logging out
+  if (currentUserEmail) {
+    const existing = userProfiles[currentUserEmail] || {
+      name: currentUserName || currentUserEmail,
+      password: "",
+      history: []
+    };
+    existing.history = historyStack;
+    userProfiles[currentUserEmail] = existing;
+    saveProfiles();
+  }
+
+  currentUserEmail = null;
+  currentUserName  = null;
+  historyStack     = [];
+  sessionBuffer    = "";
+  updateLoginUI();
+  openLogoutOverlay();
+}
+
+document.getElementById("logoutBtn").addEventListener("click", logoutUser);
+
+/* HOME BUTTON */
+document.getElementById("homeBtn").addEventListener("click", () => {
+  // Save current user history first
+  if (currentUserEmail) {
+    const existing = userProfiles[currentUserEmail] || {
+      name: currentUserName || currentUserEmail,
+      password: "",
+      history: []
+    };
+    existing.history = historyStack;
+    userProfiles[currentUserEmail] = existing;
+    saveProfiles();
+  }
+
+  currentUserEmail = null;
+  currentUserName  = null;
+  historyStack     = [];
+  sessionBuffer    = "";
+  updateLoginUI();
+  clearOut();
+  document.getElementById("welcomeOverlay").style.display = "none";
+  document.getElementById("logoutOverlay").style.display = "none";
+  document.getElementById("loginOverlay").style.display = "flex";
+});
+
+
+/* UNDO / REDO BUTTONS */
+document.getElementById("undoBtn").addEventListener("click", undoInput);
+document.getElementById("redoBtn").addEventListener("click", redoInput);
+
+/* ESC HANDLING */
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") {
+    closeWelcome();
+    closeQuickTutorialOverlay();
+    closeInfoModal();
+    closeAboutModal();
+    closeKeyParamModal();
+    closeLogoutOverlay();
+  }
+});
+
+/* DOWNLOAD OUTPUT */
+function downloadOutput() {
+  const text = document.getElementById("output").innerText || "";
+  if (!text.trim()) {
+    alert("Nothing to download yet.");
+    return;
+  }
+  const blob = new Blob([text], { type: "text/plain" });
+  const url = URL.createObjectURL(blob);
+  const aEl = document.createElement("a");
+  aEl.href = url;
+  aEl.download = "elgamal_output.txt";
+  document.body.appendChild(aEl);
+  aEl.click();
+  document.body.removeChild(aEl);
+  URL.revokeObjectURL(url);
+}
+
+/* DOMContentLoaded setup */
+document.addEventListener("DOMContentLoaded", () => {
+  // Load saved user profiles (histories) from localStorage
+  loadProfiles();
+
+  document.querySelectorAll('input[name="qMode"], input[name="aMode"]').forEach(r => {
+    r.addEventListener("change", updateParamInputs);
+  });
+
+  const keyFileInput = document.getElementById("keyFileInput");
+  if (keyFileInput) {
+    keyFileInput.addEventListener("change", handleKeyFileChange);
+  }
+
+  document.getElementById("clearBtn").addEventListener("click", clearOut);
+});
+
+updateLoginUI();
+document.getElementById("loginOverlay").style.display = "flex";
+</script>
+
+</body>
+</html>
